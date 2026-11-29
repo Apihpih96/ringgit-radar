@@ -63,6 +63,8 @@ Deploy: fork, add `CMC_API_KEY` under *Settings → Secrets and variables → Ac
 
 ## What the API made possible, and where it got in the way
 
+Full write-up for the CMC product team: [FEEDBACK.md](FEEDBACK.md)
+
 **Made possible:** `convert=MYR` on listings and global metrics meant every number could be shown natively in Ringgit without a separate FX API. The Fear & Greed endpoint turned a vague idea ("is the market scared?") into one number a beginner can read. Including `tags` in listings let me detect stablecoins and keep them out of the movers list.
 
 **Got in the way:**
