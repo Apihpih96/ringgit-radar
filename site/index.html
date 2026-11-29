@@ -108,6 +108,7 @@
         <select id="coinsel"></select>
       </div>
       <div class="calcout" id="calcout"></div>
+      <div class="note" id="calcyday"></div>
       <div class="note" data-t="calcnote">Before fees. Malaysian exchanges charge a small fee on every buy and sell.</div>
     </div>
   </div>
@@ -131,15 +132,15 @@
   </div>
 
   <footer>
-    <span data-t="foot">Data from the CoinMarketCap API, refreshed every hour. Not financial advice.</span><br>
+    <span data-t="foot">Data from the CoinMarketCap API, refreshed automatically through the day. Not financial advice.</span><br>
     Built for #BuildwithCMC
   </footer>
 </div>
 
 <script>
 const T = {
-  en:{mood:"Market mood",total:"Whole crypto market",btcdom:"Bitcoin's share",btcdomnote:"How much of all crypto value is Bitcoin. Higher usually means people are playing it safer.",movers:"Today's biggest moves",calc:"What does my RM buy?",calcnote:"Before fees. Malaysian exchanges charge a small fee on every buy and sell.",all:"All",watch:"★ My watchlist",coin:"Coin",price:"Price (RM)",learn:"New to crypto? Read this first",q1:"Is crypto legal in Malaysia?",q2:"How much should I put in?",q3:"What is a stablecoin?",q4:"How do I spot a scam?",foot:"Data from the CoinMarketCap API, refreshed every hour. Not financial advice.",updated:"Updated",ago:"min ago",buys:"buys about",today:"today",mcapnote:"in the last 24 hours",tap:"Tap a coin for a simple explanation.",emptyWatch:"Tap ☆ on any coin to add it here.",noMatch:"No coins match your search.",up:"Up",down:"Down"},
-  ms:{mood:"Mood pasaran",total:"Seluruh pasaran kripto",btcdom:"Bahagian Bitcoin",btcdomnote:"Berapa banyak nilai kripto ialah Bitcoin. Lebih tinggi biasanya bermaksud orang lebih berhati-hati.",movers:"Pergerakan terbesar hari ini",calc:"RM saya boleh beli berapa?",calcnote:"Sebelum yuran. Bursa di Malaysia mengenakan yuran kecil setiap kali beli dan jual.",all:"Semua",watch:"★ Senarai saya",coin:"Syiling",price:"Harga (RM)",learn:"Baru dengan kripto? Baca ini dahulu",q1:"Adakah kripto sah di Malaysia?",q2:"Berapa banyak patut saya labur?",q3:"Apa itu stablecoin?",q4:"Bagaimana mengenal pasti penipuan?",foot:"Data daripada CoinMarketCap API, dikemas kini setiap jam. Bukan nasihat kewangan.",updated:"Dikemas kini",ago:"minit lalu",buys:"boleh beli kira-kira",today:"hari ini",mcapnote:"dalam 24 jam lepas",tap:"Tekan syiling untuk penerangan ringkas.",emptyWatch:"Tekan ☆ pada mana-mana syiling untuk tambah di sini.",noMatch:"Tiada syiling sepadan dengan carian anda.",up:"Naik",down:"Turun",
+  en:{mood:"Market mood",total:"Whole crypto market",btcdom:"Bitcoin's share",btcdomnote:"How much of all crypto value is Bitcoin. Higher usually means people are playing it safer.",movers:"Today's biggest moves",calc:"What does my RM buy?",calcnote:"Before fees. Malaysian exchanges charge a small fee on every buy and sell.",all:"All",watch:"★ My watchlist",coin:"Coin",price:"Price (RM)",learn:"New to crypto? Read this first",q1:"Is crypto legal in Malaysia?",q2:"How much should I put in?",q3:"What is a stablecoin?",q4:"How do I spot a scam?",foot:"Data from the CoinMarketCap API, refreshed automatically through the day. Not financial advice.",updated:"Updated",ago:"min ago",hr:"h",stale:"Prices may be a few hours old.",justnow:"just now",yday:"Bought 24 hours ago, it would be worth",noMovers:"No big moves right now.",buys:"buys about",today:"today",mcapnote:"in the last 24 hours",tap:"Tap a coin for a simple explanation.",emptyWatch:"Tap ☆ on any coin to add it here.",noMatch:"No coins match your search.",up:"Up",down:"Down"},
+  ms:{mood:"Mood pasaran",total:"Seluruh pasaran kripto",btcdom:"Bahagian Bitcoin",btcdomnote:"Berapa banyak nilai kripto ialah Bitcoin. Lebih tinggi biasanya bermaksud orang lebih berhati-hati.",movers:"Pergerakan terbesar hari ini",calc:"RM saya boleh beli berapa?",calcnote:"Sebelum yuran. Bursa di Malaysia mengenakan yuran kecil setiap kali beli dan jual.",all:"Semua",watch:"★ Senarai saya",coin:"Syiling",price:"Harga (RM)",learn:"Baru dengan kripto? Baca ini dahulu",q1:"Adakah kripto sah di Malaysia?",q2:"Berapa banyak patut saya labur?",q3:"Apa itu stablecoin?",q4:"Bagaimana mengenal pasti penipuan?",foot:"Data daripada CoinMarketCap API, dikemas kini secara automatik sepanjang hari. Bukan nasihat kewangan.",updated:"Dikemas kini",ago:"minit lalu",hr:"jam",stale:"Harga mungkin lewat beberapa jam.",justnow:"sebentar tadi",yday:"Jika dibeli 24 jam lalu, nilainya kini",noMovers:"Tiada pergerakan besar buat masa ini.",buys:"boleh beli kira-kira",today:"hari ini",mcapnote:"dalam 24 jam lepas",tap:"Tekan syiling untuk penerangan ringkas.",emptyWatch:"Tekan ☆ pada mana-mana syiling untuk tambah di sini.",noMatch:"Tiada syiling sepadan dengan carian anda.",up:"Naik",down:"Turun",
       a1:"Ya. Membeli dan menjual kripto adalah sah. Gunakan bursa yang berdaftar dengan Suruhanjaya Sekuriti Malaysia. Platform tidak berdaftar boleh ditutup dan anda mungkin hilang wang.",
       a2:"Hanya wang yang anda sanggup hilang sepenuhnya. Kripto boleh jatuh 50% atau lebih. Jangan guna simpanan untuk sewa, makanan atau kecemasan.",
       a3:"Syiling yang dibina untuk kekal sekitar US$1, seperti USDT atau USDC. Dalam Ringgit, harganya hanya bergerak apabila kadar RM/USD bergerak.",
@@ -169,13 +170,16 @@ function applyLang(){
     el.textContent = L==="en" ? (T.en[k] || el.dataset.en) : (T.ms[k] || el.dataset.en);
   });
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on", b.dataset.l===L));
+  document.documentElement.lang = L;
   $("#q").placeholder = L==="ms" ? "Cari syiling, cth. Solana" : "Search a coin, e.g. Solana";
   if (D) render();
 }
 
 function render(){
   const mins = Math.max(0, Math.round((Date.now() - new Date(D.updated_utc))/60000));
-  $("#updated").textContent = `${t("updated")} ${mins} ${t("ago")} · ${t("tap")}`;
+  const when = !isFinite(mins) ? "" : mins < 1 ? t("justnow") : mins < 60 ? `${mins} ${t("ago")}` :
+    `${Math.floor(mins/60)} ${t("hr")} ${mins%60} ${t("ago")}`;
+  $("#updated").textContent = `${t("updated")} ${when}${mins >= 180 ? " · " + t("stale") : ""} · ${t("tap")}`;
   $("#headline").textContent = (L==="ms" && D.headline_ms) || D.headline || "";
   const fg = D.fear_greed;
   if (fg){ $("#fgval").textContent = `${fg.value} · ${(L==="ms" && fg.label_ms) || fg.label}`; $("#needle").style.left = `calc(${fg.value}% - 2px)`; $("#fgtext").textContent = (L==="ms" && fg.text_ms) || fg.text; }
@@ -187,8 +191,8 @@ function render(){
 
   const byId = Object.fromEntries(D.coins.map(c=>[c.id,c]));
   $("#movers").innerHTML = [...D.gainers, ...D.losers].map(id=>{
-    const c = byId[id]; return `<div class="mv"><img src="${c.logo}" alt=""><span class="n">${c.name} <span class="sub">${c.symbol}</span></span>${pct(c.change_24h)}</div>`;
-  }).join("");
+    const c = byId[id]; if (!c) return ""; return `<div class="mv"><img src="${c.logo}" alt=""><span class="n">${c.name} <span class="sub">${c.symbol}</span></span>${pct(c.change_24h)}</div>`;
+  }).join("") || `<div class="note">${t("noMovers")}</div>`;
 
   const sel = $("#coinsel");
   if (!sel.options.length) sel.innerHTML = D.coins.filter(c=>!c.stable).map(c=>`<option value="${c.id}">${c.name} (${c.symbol})</option>`).join("");
@@ -212,8 +216,10 @@ function render(){
 function calc(){
   if (!D) return;
   const c = D.coins.find(x=>x.id==$("#coinsel").value); const a = Math.max(0, parseFloat($("#amt").value)||0);
-  if (!c) return;
+  if (!c || !(c.price > 0)) return;
   const n = a / c.price;
+  const then = a * (1 + (c.change_24h || 0) / 100);
+  $("#calcyday").innerHTML = a ? `${t("yday")} <b class="${then >= a ? "up" : "down"}">RM${then.toLocaleString("en-MY",{maximumFractionDigits:2,minimumFractionDigits:2})}</b>` : "";
   $("#calcout").textContent = `RM${a.toLocaleString("en-MY")} ${t("buys")} ${n < 0.001 ? n.toFixed(8) : n < 1 ? n.toFixed(5) : n.toLocaleString("en-MY",{maximumFractionDigits:2})} ${c.symbol}`;
 }
 
