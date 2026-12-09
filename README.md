@@ -1,6 +1,6 @@
 # Ringgit Radar
 
-**Crypto in Ringgit, explained simply.** A free, mobile-first dashboard that shows live crypto prices in Malaysian Ringgit (RM) with plain-English and Bahasa Melayu notes for first-time buyers.
+**Crypto in Ringgit, explained simply.** A free, mobile-first dashboard that shows crypto prices in Malaysian Ringgit (RM) with plain-English and Bahasa Melayu notes for first-time buyers.
 
 Track: **Data and Visualisation** · Built for the #BuildwithCMC API Hackathon (Round 2)
 
@@ -22,17 +22,19 @@ Most crypto sites show prices in US dollars and assume you already know what "BT
 - Top 25 coins in RM with 24h and 7d change; tap any coin for a simple explanation
 - Watchlist saved on your device (no account, no tracking)
 - English / Bahasa Melayu toggle
-- Refreshes every hour automatically
+- Shows exactly when prices were last pulled from CoinMarketCap (in MYT), with a note when they're old
 
 ## How it works
 
 ```
-GitHub Actions (hourly) ──► build.py ──► CMC Pro API (convert=MYR)
-                                  │
-                                  └─► site/data.json ──► GitHub Pages (static site)
+build.py ──► CMC Pro API (convert=MYR) ──► site/data.json + evidence/*.json
+                                                 │
+                                                 └─► GitHub Pages (static site)
 ```
 
-The API key lives only in a GitHub Actions secret (`CMC_API_KEY`). The browser never sees it, so there is no server to run and nothing to leak.
+`build.py` pulls the three endpoints below and writes one small `data.json`. The page is plain HTML and JavaScript that reads that file, so there is no server and the API key never reaches the browser.
+
+The repo includes a GitHub Actions workflow (`.github/workflows/refresh.yml`) that runs `build.py` on a schedule and deploys to Pages, with the key stored as the `CMC_API_KEY` secret. During judging the live site is published from the `gh-pages` branch, refreshed by running the same `build.py`.
 
 ## CMC API endpoints used
 
@@ -42,11 +44,11 @@ The API key lives only in a GitHub Actions secret (`CMC_API_KEY`). The browser n
 | `GET /v1/global-metrics/quotes/latest` (`convert=MYR`) | Whole-market cap in RM, 24h change, BTC dominance |
 | `GET /v3/fear-and-greed/latest` | Market mood gauge |
 
-3 calls per refresh, 24 refreshes a day: about 72 calls a day, well inside the free Basic plan, so the site can keep running after the hackathon.
+3 calls per refresh: even refreshing every hour is about 72 calls a day, well inside the free Basic plan, so the site can keep running after the hackathon.
 
 ## Evidence of real API calls
 
-Every hourly build saves a trimmed copy of each live response and publishes it with the site at [`/evidence/`](https://apihpih96.github.io/ringgit-radar/evidence/listings_latest.json):
+Every build saves a trimmed copy of each live response and publishes it with the site at [`/evidence/`](https://apihpih96.github.io/ringgit-radar/evidence/listings_latest.json):
 `listings_latest.json`, `global_metrics.json`, `fear_and_greed.json`. Each file contains the request (endpoint and params) and the response, including CMC's `status.timestamp` and `credit_count`.
 
 ## Run it yourself
@@ -74,7 +76,7 @@ Full write-up for the CMC product team: [FEEDBACK.md](FEEDBACK.md)
 
 ## Not financial advice
 
-Ringgit Radar is an educational tool. Prices come from CoinMarketCap and can be delayed by up to an hour.
+Ringgit Radar is an educational tool. Prices come from CoinMarketCap; the page shows when they were last updated.
 
 ## License
 
